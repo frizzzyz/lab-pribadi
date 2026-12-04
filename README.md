@@ -25,8 +25,32 @@
 
 ## 🚀 Cara Menjalankan Project
 
-### 1. Persiapan Database MariaDB
-Pastikan service **MariaDB** atau **MySQL** sudah berjalan di port `3306` (bisa melalui **Laragon**, **XAMPP**, instalasi MariaDB lokal, atau menggunakan `docker-compose up -d`).
+> **Penting:** file `.env` **tidak ikut di repository** karena berisi secret. Setelah clone, salin template-nya dulu:
+> ```bash
+> cp .env.example .env
+> ```
+> Lalu sesuaikan nilainya bila perlu. Tanpa `.env`, container `app` tidak bisa membaca `JWT_SECRET` dan `SECRET_LAB_FLAG`.
+
+### 1. Menjalankan dengan Docker (Direkomendasikan)
+Cukup butuh Docker Desktop, tidak perlu install Node.js atau MariaDB di host:
+```bash
+cp .env.example .env
+docker compose up -d --build
+```
+- Aplikasi: [http://127.0.0.1:3000](http://127.0.0.1:3000)
+- MariaDB: `127.0.0.1:3306` (user `lab`, password `lab123`)
+- Data database disimpan di volume `mariadb_data`
+- Port sengaja di-bind ke `127.0.0.1` agar lab rentan ini tidak terbuka ke jaringan luar
+
+Perintah harian:
+```bash
+docker compose logs -f app   # lihat log
+docker compose down          # hentikan
+docker compose down -v       # hentikan + hapus semua data lab
+```
+
+### 2. Menjalankan Manual (Node.js + MariaDB Lokal)
+Pastikan service **MariaDB** atau **MySQL** sudah berjalan di port `3306` (bisa melalui **Laragon**, **XAMPP**, atau instalasi MariaDB lokal).
 
 Sesuaikan konfigurasi kredensial MariaDB Anda di file `.env`:
 ```env
@@ -38,7 +62,7 @@ DB_PASS=
 DB_NAME=vulnmart_db
 ```
 
-### 2. Instalasi & Menjalankan Server Node.js
+### 3. Instalasi & Menjalankan Server Node.js
 Buka terminal di dalam folder `p1`, lalu jalankan:
 ```bash
 npm install
@@ -47,7 +71,7 @@ npm start
 ```
 *(Catatan: Saat `npm start` dijalankan pertama kali, server juga otomatis menginisialisasi `schema.sql` dan `seed.sql` jika tabel belum ada).*
 
-### 3. Akses Aplikasi di Browser
+### 4. Akses Aplikasi di Browser
 - **Storefront VulnMart**: [http://127.0.0.1:3000](http://127.0.0.1:3000)
 - **Scoreboard & Panel Lab**: [http://127.0.0.1:3000/lab/scoreboard](http://127.0.0.1:3000/lab/scoreboard)
 
