@@ -1,0 +1,12 @@
+node_modules
+npm-debug.log
+.env
+.git
+.gitignore
+.antislop-pixel
+anti-slop
+referensi_design
+Dockerfile
+docker-compose.yml
+start-lab.bat
+README.md

@@ -1,0 +1,96 @@
+<%- include('../partials/header') %>
+
+<% if (msg) { %>
+  <div class="alert alert-success"> <%= msg %></div>
+<% } %>
+<% if (error) { %>
+  <div class="alert alert-danger"> <%= error %></div>
+<% } %>
+
+<div class="grid-2">
+  <!-- DETAIL PRODUK & FORM CHECKOUT -->
+  <div class="card">
+    <span class="lab-badge" style="background:var(--border); color:var(--dark-3); margin-bottom:10px;"><%= product.category %></span>
+    <h1 style="font-size:24px; margin-bottom:10px;"><%= product.name %></h1>
+    <p style="color:var(--soft); margin-bottom:18px;"><%= product.description %></p>
+
+    <div style="font-size:26px; font-weight:800; color:var(--brand); margin-bottom:20px;">
+      Rp <%= Number(product.price).toLocaleString('id-ID') %>
+    </div>
+
+    <% if (user) { %>
+      <form action="/api/orders/checkout" method="POST" style="border-top:1px solid var(--border); padding-top:16px;">
+        <input type="hidden" name="product_id" value="<%= product.id %>" />
+        <!-- Celah Business Logic (Price Tampering): Harga dikirim dari hidden input di sisi client -->
+        <input type="hidden" name="price" value="<%= product.price %>" />
+
+        <div class="form-group">
+          <label for="order-quantity">Jumlah Pembelian (Unit)</label>
+          <input type="number" id="order-quantity" name="quantity" class="form-control" value="1" min="1" max="<%= product.stock %>" />
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%;">
+           Beli Sekarang dengan Saldo VulnPay
+        </button>
+      </form>
+      <p style="font-size:12px; color:var(--muted); margin-top:10px;">
+         <em>Tips Lab: Periksa elemen form di atas dengan Inspect Element (DevTools). Apakah parameter <code>price</code> bisa dimodifikasi?</em>
+      </p>
+    <% } else { %>
+      <div class="alert alert-warning">
+        Silakan <a href="/login"><strong>Login</strong></a> terlebih dahulu untuk membeli produk atau menulis ulasan.
+      </div>
+    <% } %>
+  </div>
+
+  <!-- ULASAN PELANGGAN (TARGET STORED XSS) -->
+  <div class="card">
+    <h2 style="font-size:18px; margin-bottom:14px;"> Ulasan Pembeli (<%= reviews.length %>)</h2>
+
+    <% if (user) { %>
+      <form action="/api/products/<%= product.id %>/reviews" method="POST" style="margin-bottom:20px;">
+        <div class="form-group">
+          <label for="review-rating">Rating</label>
+          <select id="review-rating" name="rating" class="form-control">
+            <option value="5"> (5 - Sangat Puas)</option>
+            <option value="4"> (4 - Bagus)</option>
+            <option value="3"> (3 - Cukup)</option>
+            <option value="2"> (2 - Kurang)</option>
+            <option value="1"> (1 - Kecewa)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="review-comment">Komentar Ulasan (Mendukung HTML di Mode Vulnerable)</label>
+          <textarea id="review-comment" name="comment" rows="3" class="form-control" placeholder="Tulis pengalaman belanja Anda atau uji Stored XSS..." required></textarea>
+        </div>
+        <button type="submit" class="btn btn-dark btn-sm">Kirim Ulasan</button>
+      </form>
+    <% } %>
+
+    <div style="display:flex; flex-direction:column; gap:12px;">
+      <% if (!reviews || reviews.length === 0) { %>
+        <div class="empty" style="padding:24px 16px;">Belum ada ulasan. Jadilah yang pertama menulis ulasan.</div>
+      <% } %>
+      <% reviews.forEach(function(rev) { %>
+        <div style="border:1px solid var(--border); border-radius:8px; padding:12px; background:var(--bg);">
+          <div style="display:flex; justify-content:space-between; font-size:12.5px; color:var(--muted); margin-bottom:6px;">
+            <strong> <%= rev.username %> (<%= rev.role %>)</strong>
+            <% var ratingValue = Math.max(1, Math.min(5, Number(rev.rating) || 5)); %>
+            <span role="img" aria-label="Rating <%= ratingValue %> dari 5"><%= '★'.repeat(ratingValue) %></span>
+          </div>
+          <div style="font-size:14px;">
+            <% if (labMode === 'vulnerable') { %>
+              <!--  VULNERABLE: Render unescaped HTML (Stored XSS) -->
+              <%- rev.comment %>
+            <% } else { %>
+              <!--  PATCHED: Escaped output -->
+              <%= rev.comment %>
+            <% } %>
+          </div>
+        </div>
+      <% }) %>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

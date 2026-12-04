@@ -1,0 +1,46 @@
+<%- include('../partials/header') %>
+
+<% if (msg) { %>
+  <div class="alert alert-success"> <%= msg %></div>
+<% } %>
+<% if (error) { %>
+  <div class="alert alert-danger"> <%= error %></div>
+<% } %>
+
+<div class="grid-2">
+  <div class="card">
+    <h1 style="margin-bottom:14px;">Pengaturan Profil Pengguna</h1>
+    <form action="/api/profile/update" method="POST">
+      <div class="form-group">
+        <label for="profile-username">Username</label>
+        <input type="text" id="profile-username" name="username" class="form-control" value="<%= user.username %>" required />
+      </div>
+      <div class="form-group">
+        <label for="profile-email">Email</label>
+        <input type="email" id="profile-email" name="email" class="form-control" value="<%= user.email %>" readonly style="background:var(--bg-muted);" />
+      </div>
+      <div class="form-group">
+        <label for="profile-role">Role Saat Ini</label>
+        <input type="text" id="profile-role" class="form-control" value="<%= user.role %>" disabled style="background:var(--bg-muted); font-weight:700;" />
+      </div>
+      <div class="form-group">
+        <label for="profile-address">Alamat Pengiriman Default</label>
+        <input type="text" id="profile-address" name="shipping_address" class="form-control" value="<%= user.shipping_address %>" required />
+      </div>
+      <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+    </form>
+  </div>
+
+  <div class="card" style="background:var(--bg);">
+    <h2 style="margin-bottom:10px;">Petunjuk Lab: Mass Assignment (Privilege Escalation)</h2>
+    <p style="font-size:13.5px; color:var(--soft); margin-bottom:12px;">
+      Di <strong>Mode Vulnerable</strong>, endpoint <code>POST /api/profile/update</code> secara membabi buta menerima semua field di dalam <code>req.body</code> dan menggunakannya untuk memperbarui tabel <code>users</code> di MariaDB.
+    </p>
+    <p style="font-size:13.5px; color:var(--soft); margin-bottom:12px;">
+      Coba tambahkan elemen input baru menggunakan <strong>Inspect Element</strong> di dalam form sebelah kiri sebelum klik Simpan:
+    </p>
+    <pre class="code-block">&lt;input type="hidden" name="role" value="admin" /&gt;</pre>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

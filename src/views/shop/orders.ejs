@@ -1,0 +1,47 @@
+<%- include('../partials/header') %>
+
+<div class="card">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px;">
+    <h1>Riwayat Pesanan Saya</h1>
+    <span style="font-size:13px; color:var(--muted);">
+       <em>Tips Lab (IDOR): Coba buka detail invoice pesanan lalu amati nomor ID pesanan di URL!</em>
+    </span>
+  </div>
+
+  <div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>ID Invoice</th>
+        <th>Total Pembayaran</th>
+        <th>Status</th>
+        <th>Alamat Pengiriman</th>
+        <th>Tanggal</th>
+        <th>Aksi</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% if (orders && orders.length > 0) { %>
+        <% orders.forEach(function(order) { %>
+          <tr>
+            <td><strong>#<%= order.id %></strong></td>
+            <td>Rp <%= Number(order.total_amount).toLocaleString('id-ID') %></td>
+            <td><span class="lab-badge badge-patched"><%= order.status %></span></td>
+            <td><%= order.shipping_address %></td>
+            <td><%= new Date(order.created_at).toLocaleString('id-ID') %></td>
+            <td>
+              <a href="/orders/<%= order.id %>" class="btn btn-primary btn-sm">Lihat Invoice &rarr;</a>
+            </td>
+          </tr>
+        <% }) %>
+      <% } else { %>
+        <tr>
+          <td colspan="6" style="text-align:center; color:var(--muted);">Belum ada riwayat pesanan.</td>
+        </tr>
+      <% } %>
+    </tbody>
+  </table>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

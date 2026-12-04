@@ -1,0 +1,114 @@
+<%- include('../partials/header') %>
+
+<% if (msg) { %>
+  <div class="alert alert-success"> <%= msg %></div>
+<% } %>
+<% if (error) { %>
+  <div class="alert alert-danger"> <%= error %></div>
+<% } %>
+
+<!-- HEADER SCOREBOARD & RESET DB -->
+<div class="card" style="background: var(--dark); color:#fff;">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px;">
+    <div>
+      <h1 style="font-size:24px; margin-bottom:4px;"> Scoreboard &amp; Panel Kontrol Lab Keamanan</h1>
+      <p style="color:var(--on-dark-muted); font-size:14px;">
+        Progres Eksploitasi: <strong><%= solvedCount %> / <%= challenges.length %> Tantangan Selesai</strong>
+        &nbsp;|&nbsp; Total Skor: <strong style="color:var(--accent-dark);"><%= totalPoints %> Poin</strong>
+      </p>
+    </div>
+
+    <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+      <form action="/api/lab/verify-flag" method="POST" style="display:flex; gap:8px; flex-wrap:wrap; align-items:flex-end;">
+        <div class="form-group" style="margin:0; flex:1 1 200px; max-width:240px;">
+          <label for="flag-input" style="color:var(--on-dark-muted); font-size:12px;">Kode Flag</label>
+          <input type="text" id="flag-input" name="flag" class="form-control" placeholder="Masukkan FLAG{...}" style="width:100%;" required />
+        </div>
+        <button type="submit" class="btn btn-primary">Submit Flag</button>
+      </form>
+
+      <form action="/api/lab/reset-db" method="POST" onsubmit="return confirm('Reset seluruh data MariaDB ke kondisi awal?')">
+        <button type="submit" class="btn btn-danger"> Reset Database MariaDB</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- DAFTAR 10 TANTANGAN OWASP TOP 10 -->
+<div class="card">
+  <h2 style="margin-bottom:14px;"> Daftar 10 Misi Celah Keamanan (OWASP Top 10)</h2>
+  <div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Status</th>
+        <th>Misi / Celah Keamanan</th>
+        <th>Kategori OWASP</th>
+        <th>Kesulitan</th>
+        <th>Poin</th>
+        <th>Panduan &amp; Hint</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% challenges.forEach(function(ch) { %>
+        <tr>
+          <td>
+            <% if (Number(ch.is_solved) === 1) { %>
+              <span class="lab-badge badge-patched"> SOLVED</span>
+            <% } else { %>
+              <span class="lab-badge" style="background:var(--border); color:var(--soft);"> UNSOLVED</span>
+            <% } %>
+          </td>
+          <td>
+            <strong><%= ch.title %></strong>
+            <div style="font-size:12.5px; color:var(--muted); margin-top:2px;"><%= ch.description %></div>
+          </td>
+          <td><code><%= ch.category %></code></td>
+          <td>
+            <span class="lab-badge" style="background:<%= ch.difficulty === 'Hard' ? 'var(--danger-bg);color:var(--danger)' : ch.difficulty === 'Medium' ? 'var(--warning-bg);color:var(--warning)' : 'var(--success-bg);color:var(--success)' %>;">
+              <%= ch.difficulty %>
+            </span>
+          </td>
+          <td><strong><%= ch.points %> pts</strong></td>
+          <td>
+            <details style="font-size:12.5px; cursor:pointer;">
+              <summary style="color:var(--brand); font-weight:600;">Buka Hint &amp; Mitigasi</summary>
+              <div style="margin-top:8px; padding:10px; background:var(--bg); border-radius:6px; border:1px solid var(--border);">
+                <p><strong> Hint 1:</strong> <%= ch.hint_1 %></p>
+                <p style="margin-top:6px;"><strong> Hint 2 (Solusi):</strong> <code><%= ch.hint_2 %></code></p>
+                <p style="margin-top:6px; color:var(--success);"><strong> Cara Patching:</strong> <%= ch.remediation_guide %></p>
+              </div>
+            </details>
+          </td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+  </div>
+</div>
+
+<!-- PERBANDINGAN SOURCE CODE VULNERABLE VS PATCHED -->
+<div class="card">
+  <h2 style="margin-bottom:6px;"> Perbandingan Source Code Backend (Vulnerable vs Patched)</h2>
+  <p style="font-size:13.5px; color:var(--muted); margin-bottom:18px;">
+    Pelajari perbedaan antara penulisan kode Node.js + MariaDB yang rentan terhadap serangan dan cara menambalnya (Remediation):
+  </p>
+
+  <% Object.keys(snippets).forEach(function(key) { %>
+    <div style="margin-bottom:20px; border:1px solid var(--border); border-radius:8px; padding:14px;">
+      <h3 style="font-size:16px; margin-bottom:10px;"> <%= snippets[key].title %></h3>
+      <div class="grid-2">
+        <div>
+          <span class="lab-badge badge-vuln" style="margin-bottom:6px;">Kode Rentan (Vulnerable Mode)</span>
+          <pre class="code-block"><%= snippets[key].vulnerable %></pre>
+        </div>
+        <div>
+          <span class="lab-badge badge-patched" style="margin-bottom:6px;">Kode Aman (Patched Mode)</span>
+          <pre class="code-block"><%= snippets[key].patched %></pre>
+        </div>
+      </div>
+    </div>
+  <% }) %>
+</div>
+
+<%- include('../partials/footer') %>

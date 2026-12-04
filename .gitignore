@@ -1,0 +1,46 @@
+# Dependencies
+node_modules/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+secrets/
+
+# Runtime uploads (generated invoices)
+public/uploads/**
+!public/uploads/.gitkeep
+!public/uploads/invoices/
+!public/uploads/invoices/.gitkeep
+
+# Local database dumps and backups
+*.dump
+*.sql.gz
+*.bak
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Internal design/debug artifacts and reference screenshots
+.antislop-pixel/
+referensi_design/
+
+# Docker local overrides
+docker-compose.override.yml
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+
+# Test output
+coverage/
+.nyc_output/

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <header class="lab-banner">
+    <div class="lab-status">
+      <strong>VULNMART SECURITY LAB</strong>
+      <span>Status mode:</span>
+      <% if (labMode === 'vulnerable') { %>
+        <span class="lab-badge badge-vuln">Vulnerable (rentan)</span>
+      <% } else { %>
+        <span class="lab-badge badge-patched">Patched (aman)</span>
+      <% } %>
+    </div>
+
+    <div class="lab-actions">
+      <form action="/api/lab/mode" method="POST">
+        <input type="hidden" name="mode" value="<%= labMode === 'vulnerable' ? 'patched' : 'vulnerable' %>" />
+        <button type="submit" class="btn btn-sm <%= labMode === 'vulnerable' ? 'btn-success' : 'btn-danger' %>">
+          Switch ke <%= labMode === 'vulnerable' ? 'Patched' : 'Vulnerable' %>
+        </button>
+      </form>
+      <a href="/lab/scoreboard" class="btn btn-sm btn-ghost">Scoreboard &amp; hints</a>
+    </div>
+  </header>
+
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a href="/" class="brand"><span class="brand-mark" aria-hidden="true">V</span><span>Vuln<em>Mart</em></span></a>
+
+      <form action="/" method="GET" class="search-form">
+        <input
+          type="text"
+          name="q"
+          class="form-control"
+          placeholder="Cari produk (uji SQLi / XSS di sini)"
+          aria-label="Cari produk"
+          value="<%= typeof searchQuery !== 'undefined' ? searchQuery : '' %>"
+        />
+        <button type="submit" class="btn btn-primary">Cari</button>
+      </form>
+
+      <div class="nav-links">
+        <a href="/">Katalog</a>
+        <% if (user) { %>
+          <a href="/wallet">VulnPay: Rp <%= Number(user.wallet_balance).toLocaleString('id-ID') %></a>
+          <a href="/orders">Pesanan saya</a>
+          <a href="/profile"><%= user.username %> (<%= user.role %>)</a>
+          <% if (user.role === 'admin') { %>
+            <a href="/admin" class="admin-link">Admin panel</a>
+          <% } %>
+          <a href="/logout">Keluar</a>
+        <% } else { %>
+          <a href="/login" class="btn btn-primary btn-sm">Masuk</a>
+        <% } %>
+        <a href="/lab/scoreboard" class="lab-link">Lab CTF</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container" id="konten">

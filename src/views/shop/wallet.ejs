@@ -1,0 +1,170 @@
+<%- include('../partials/header') %>
+
+<% if (msg) { %>
+  <div class="alert alert-success"> <%= msg %></div>
+<% } %>
+<% if (error) { %>
+  <div class="alert alert-danger"> <%= error %></div>
+<% } %>
+
+<div class="card" style="background: var(--brand); color:#fff;">
+  <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap;">
+    <div>
+      <p style="font-size:13px; text-transform:uppercase; letter-spacing:1px; opacity:0.85;">Saldo Dompet Digital VulnPay Anda</p>
+      <h1 style="font-size:32px; font-weight:800;">Rp <%= Number(user.wallet_balance).toLocaleString('id-ID') %></h1>
+    </div>
+    <div>
+      <span class="lab-badge" style="background:rgba(255,255,255,0.2); color:#fff; font-size:12px;">Akun: <%= user.username %></span>
+    </div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <!-- TRANSFER SALDO (TARGET NEGATIVE TRANSFER & CSRF) -->
+  <div class="card">
+    <h2 style="margin-bottom:12px;"> Transfer Saldo Antar Pengguna</h2>
+    <form action="/api/wallet/transfer" method="POST">
+      <div class="form-group">
+        <label for="transfer-to">Username Tujuan</label>
+        <input type="text" id="transfer-to" name="to_username" class="form-control" placeholder="admin atau bob_seller" required />
+      </div>
+      <div class="form-group">
+        <label for="transfer-amount">Nominal Transfer (Rp)</label>
+        <input type="number" id="transfer-amount" name="amount" class="form-control" placeholder="10000" required />
+      </div>
+      <div class="form-group">
+        <label for="transfer-note">Catatan</label>
+        <input type="text" id="transfer-note" name="note" class="form-control" placeholder="Bayar patungan" />
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;">Kirim Saldo Sekarang</button>
+    </form>
+    <p style="font-size:12px; color:var(--muted); margin-top:10px;">
+       <em>Tips Lab (Business Logic): Bagaimana jika Anda mengirim nominal minus (misal: <code>-500000</code>) ke akun <code>admin</code>?</em>
+    </p>
+  </div>
+
+  <!-- KLAIM VOUCHER KUPON (TARGET RACE CONDITION) -->
+  <div class="card">
+    <h2 style="margin-bottom:12px;"> Klaim Voucher Saldo (Target Race Condition)</h2>
+    <form action="/api/wallet/redeem" method="POST" style="margin-bottom:14px;">
+      <div class="form-group">
+        <label for="couponInput">Kode Kupon Promo</label>
+        <input type="text" id="couponInput" name="coupon_code" class="form-control" value="WELCOME50K" required />
+      </div>
+      <div style="display:flex; gap:10px; flex-wrap:wrap;">
+        <button type="submit" class="btn btn-success">Klaim 1x (Normal)</button>
+        <button type="button" id="raceBtn" onclick="launchRaceConditionAttack()" class="btn btn-danger">
+           Kirim 5 Request Paralel (Simulasi Race Condition!)
+        </button>
+      </div>
+    </form>
+
+    <div id="raceResultBox" style="display:none; margin-bottom:14px;"></div>
+
+    <h3 style="font-size:13px; margin-bottom:8px; color:var(--soft);">Daftar Kupon Aktif di Database:</h3>
+    <div class="table-wrap">
+  <table>
+      <thead>
+        <tr>
+          <th>Kode</th>
+          <th>Nominal</th>
+          <th>Pemakaian (current / max)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (!coupons || coupons.length === 0) { %>
+          <tr>
+            <td colspan="3" style="text-align:center; color:var(--muted);">Belum ada kupon aktif.</td>
+          </tr>
+        <% } %>
+        <% coupons.forEach(function(c) { %>
+          <tr>
+            <td><code><%= c.code %></code></td>
+            <td>Rp <%= Number(c.discount_amount).toLocaleString('id-ID') %></td>
+            <td>
+              <strong><%= c.current_uses %> / <%= c.max_uses %></strong>
+              <% if (c.current_uses > c.max_uses) { %>
+                <span class="lab-badge badge-vuln">OVERFLOW! (Race Condition Berhasil)</span>
+              <% } %>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  </div>
+</div>
+
+<div class="card">
+  <h2 style="margin-bottom:12px;"> Mutasi Transaksi Terakhir</h2>
+  <div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th>
+        <th>Pengirim</th>
+        <th>Penerima</th>
+        <th>Nominal</th>
+        <th>Catatan</th>
+        <th>Waktu</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% if (!transactions || transactions.length === 0) { %>
+        <tr>
+          <td colspan="6" style="text-align:center; color:var(--muted);">Belum ada transaksi.</td>
+        </tr>
+      <% } %>
+      <% transactions.forEach(function(t) { %>
+        <tr>
+          <td>#<%= t.id %></td>
+          <td><%= t.sender_name %></td>
+          <td><%= t.receiver_name %></td>
+          <td><strong>Rp <%= Number(t.amount).toLocaleString('id-ID') %></strong></td>
+          <td><%= t.note %></td>
+          <td><%= new Date(t.created_at).toLocaleString('id-ID') %></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+  </div>
+</div>
+
+<script>
+  async function launchRaceConditionAttack() {
+    const code = document.getElementById('couponInput').value || 'WELCOME50K';
+    const box = document.getElementById('raceResultBox');
+    const btn = document.getElementById('raceBtn');
+    box.style.display = 'block';
+    box.innerHTML = '<div class="alert alert-warning"> Mengirim 5 HTTP POST request secara serentak (Promise.all)...</div>';
+    btn.disabled = true;
+
+    try {
+      const requests = Array.from({ length: 5 }, (_, idx) =>
+        fetch('/api/wallet/redeem', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify({ coupon_code: code })
+        }).then(r => r.json())
+      );
+
+      const results = await Promise.all(requests);
+      const successCount = results.filter(r => r.ok).length;
+      box.innerHTML = `
+        <div class="alert ${successCount > 1 ? 'alert-danger' : 'alert-success'}">
+          <strong>Hasil Serangan Paralel:</strong> ${successCount} dari 5 request berhasil mengeklaim kupon!<br/>
+          <small>Silakan muat ulang halaman (<a href="/wallet">Refresh</a>) untuk melihat perubahan saldo & status kupon.</small>
+        </div>
+      `;
+    } catch (err) {
+      box.innerHTML = '<div class="alert alert-danger">Permintaan gagal dikirim. Periksa koneksi ke server lalu coba lagi.</div>';
+    } finally {
+      btn.disabled = false;
+    }
+  }
+</script>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,73 @@
+<%- include('../partials/header') %>
+
+<div class="card">
+  <h1>Panel Administrator &amp; Diagnostik Server Gudang</h1>
+  <p style="font-size:13.5px; color:var(--muted);">
+    Selamat datang di pusat kendali internal VulnMart. Fitur diagnostik jaringan di bawah digunakan untuk mengecek konektivitas ke server gudang.
+  </p>
+</div>
+
+<div class="grid-2">
+  <!-- TOOL PING SERVER GUDANG (TARGET OS COMMAND INJECTION) -->
+  <div class="card">
+    <h2 style="margin-bottom:10px;">Utilitas Ping Server Gudang (OS Command Injection)</h2>
+    <p style="font-size:13px; color:var(--soft); margin-bottom:12px;">
+      Di <strong>Mode Vulnerable</strong>, input IP/Hostname digabung langsung ke dalam perintah shell <code>ping -n 1 &lt;host&gt;</code>.
+    </p>
+
+    <form action="/api/admin/network-ping" method="POST">
+      <div class="form-group">
+        <label for="ping-host">IP Address / Hostname Gudang</label>
+        <input type="text" id="ping-host" name="host" class="form-control" value="<%= pingHost %>" placeholder="127.0.0.1 & whoami" required />
+      </div>
+      <button type="submit" class="btn btn-danger">Jalankan Ping Test</button>
+    </form>
+
+    <div style="margin-top:12px; font-size:12px; color:var(--muted);">
+      Contoh Payload Command Injection: <code>127.0.0.1 &amp; whoami</code> atau <code>127.0.0.1 &amp; hostname</code>
+    </div>
+
+    <% if (pingOutput) { %>
+      <div style="margin-top:14px;">
+        <p style="font-size:12px; font-weight:700;">Output Terminal OS:</p>
+        <pre class="code-block"><%= pingOutput %></pre>
+      </div>
+    <% } %>
+  </div>
+
+  <!-- DAFTAR PENGGUNA TERDAFTAR -->
+  <div class="card">
+    <h2 style="margin-bottom:10px;">Daftar Seluruh Akun di MariaDB</h2>
+    <div class="table-wrap">
+  <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Username</th>
+          <th>Email</th>
+          <th>Role</th>
+          <th>Saldo</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (!users || users.length === 0) { %>
+          <tr>
+            <td colspan="5" style="text-align:center; color:var(--muted);">Belum ada akun terdaftar.</td>
+          </tr>
+        <% } %>
+        <% users.forEach(function(u) { %>
+          <tr>
+            <td><%= u.id %></td>
+            <td><strong><%= u.username %></strong></td>
+            <td><%= u.email %></td>
+            <td><span class="lab-badge <%= u.role === 'admin' ? 'badge-vuln' : 'badge-patched' %>"><%= u.role %></span></td>
+            <td>Rp <%= Number(u.wallet_balance).toLocaleString('id-ID') %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

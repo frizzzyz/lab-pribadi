@@ -1,0 +1,78 @@
+﻿<%- include('../partials/header') %>
+
+<div class="grid-2">
+  <div class="card">
+    <h1 style="margin-bottom:14px;">Login Akun VulnMart</h1>
+
+    <% if (error) { %>
+      <div class="alert alert-danger"><%= error %></div>
+    <% } %>
+    <% if (msg) { %>
+      <div class="alert alert-success"><%= msg %></div>
+    <% } %>
+
+    <form action="/login" method="POST">
+      <div class="form-group">
+        <label for="login-email">Alamat Email</label>
+        <input type="text" id="login-email" name="email" class="form-control" placeholder="alice@vulnmart.local" autocomplete="username" required />
+      </div>
+      <div class="form-group">
+        <label for="login-password">Password</label>
+        <input type="password" id="login-password" name="password" class="form-control" placeholder="********" autocomplete="current-password" required />
+      </div>
+      <button type="submit" class="btn btn-primary" style="width:100%;">Masuk</button>
+    </form>
+
+    <% if (executedSql) { %>
+      <div style="margin-top:16px;">
+        <p style="font-size:12px; font-weight:700; color:var(--muted);">Query MariaDB yang Dieksekusi:</p>
+        <pre class="code-block"><%= executedSql %></pre>
+      </div>
+    <% } %>
+  </div>
+
+  <div class="card" style="background:var(--bg);">
+    <h2 style="margin-bottom:10px;">Informasi Akun Uji Lab</h2>
+    <p style="font-size:13.5px; color:var(--soft); margin-bottom:12px;">
+      Anda dapat masuk menggunakan akun pelanggan resmi berikut, atau mencoba melakukan <strong>SQL Injection Auth Bypass</strong> untuk masuk sebagai <code>admin</code> tanpa password!
+    </p>
+
+    <div class="table-wrap">
+  <table>
+      <thead>
+        <tr>
+          <th>Role</th>
+          <th>Email</th>
+          <th>Password</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="lab-badge" style="background:var(--brand-soft); color:var(--brand-hover);">Customer</span></td>
+          <td><code>alice@vulnmart.local</code></td>
+          <td><code>password123</code></td>
+        </tr>
+        <tr>
+          <td><span class="lab-badge" style="background:var(--warning-bg); color:var(--warning);">Seller</span></td>
+          <td><code>bob@vulnmart.local</code></td>
+          <td><code>bobsecure</code></td>
+        </tr>
+        <tr>
+          <td><span class="lab-badge badge-vuln">Admin (Target)</span></td>
+          <td><code>admin@vulnmart.local</code></td>
+          <td><em>Rahasia (Coba Bypass!)</em></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+    <div style="margin-top:16px;">
+      <strong style="font-size:13px;">Contoh Payload SQLi Bypass (Mode Vulnerable):</strong>
+      <pre class="code-block" style="margin-top:6px;">Email   : admin@vulnmart.local' OR 1=1-- -
+Password: apa_saja</pre>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>
+

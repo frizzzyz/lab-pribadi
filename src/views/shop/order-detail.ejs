@@ -1,0 +1,72 @@
+<%- include('../partials/header') %>
+
+<% if (msg) { %>
+  <div class="alert alert-success"> <%= msg %></div>
+<% } %>
+
+<div class="card">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; border-bottom:1px solid var(--border); padding-bottom:12px;">
+    <div>
+      <h1>Detail Invoice Pesanan #<%= order.id %></h1>
+      <p style="font-size:13px; color:var(--muted);">Pemilik Pesanan: <strong><%= order.username %> (<%= order.email %>)</strong></p>
+    </div>
+    <div>
+      <% if (order.invoice_file) { %>
+        <a href="/api/orders/invoice/download?file=<%= encodeURIComponent(order.invoice_file) %>" target="_blank" class="btn btn-dark btn-sm">
+           Download File Nota (<%= order.invoice_file %>)
+        </a>
+      <% } %>
+    </div>
+  </div>
+
+  <div class="grid-2" style="margin-bottom:16px;">
+    <div>
+      <p><strong>Status Pembayaran:</strong> <span class="lab-badge badge-patched"><%= order.status %></span></p>
+      <p><strong>Alamat Pengiriman:</strong> <%= order.shipping_address %></p>
+    </div>
+    <div>
+      <p><strong>Total Tagihan:</strong> <span style="font-size:20px; font-weight:800; color:var(--brand);">Rp <%= Number(order.total_amount).toLocaleString('id-ID') %></span></p>
+      <% if (order.secret_note) { %>
+        <div class="alert alert-warning" style="margin-top:8px;">
+          <strong> Catatan Internal Pesanan:</strong><br/>
+          <code><%= order.secret_note %></code>
+        </div>
+      <% } %>
+    </div>
+  </div>
+
+  <h2 style="font-size:16px; margin-bottom:10px;">Daftar Barang</h2>
+  <div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>Nama Produk</th>
+        <th>Kuantitas</th>
+        <th>Harga Satuan</th>
+        <th>Subtotal</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% if (!items || items.length === 0) { %>
+        <tr>
+          <td colspan="4" style="text-align:center; color:var(--muted);">Belum ada barang pada pesanan ini.</td>
+        </tr>
+      <% } %>
+      <% items.forEach(function(item) { %>
+        <tr>
+          <td><%= item.product_name %></td>
+          <td><%= item.quantity %></td>
+          <td>Rp <%= Number(item.unit_price).toLocaleString('id-ID') %></td>
+          <td>Rp <%= (Number(item.unit_price) * Number(item.quantity)).toLocaleString('id-ID') %></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+  </div>
+
+  <div style="margin-top:18px; padding:12px; background:var(--bg); border-radius:8px; font-size:13px; color:var(--soft);">
+     <strong>Tips Lab (Path Traversal / LFI):</strong> Perhatikan URL pada tombol <em>Download File Nota</em> di atas (<code>/api/orders/invoice/download?file=...</code>). Apa yang terjadi jika Anda mengubah parameter <code>file</code> menjadi <code>../../../.env</code>?
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

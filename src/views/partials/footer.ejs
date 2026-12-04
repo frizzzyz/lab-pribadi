@@ -1,0 +1,48 @@
+  </main>
+
+  <footer class="site-footer">
+    <p>VulnMart security lab. Latihan OWASP Top 10 di lingkungan lokal.</p>
+    <p>
+      <a href="/">Katalog</a>
+      <a href="/lab/scoreboard">Scoreboard</a>
+    </p>
+  </footer>
+
+  <!-- FLOATING BLUE-TEAM LIVE SQL & COMMAND MONITOR -->
+  <aside class="sql-drawer" id="sqlDrawer" aria-label="Monitor query MariaDB">
+    <div class="sql-drawer-header">
+      <div>
+        <strong>LIVE MARIADB &amp; SHELL INTERCEPTOR (Blue Team Monitor)</strong>
+        <span style="color:var(--on-dark-muted); margin-left:8px;">Menampilkan query SQL yang dieksekusi di backend secara real-time</span>
+      </div>
+      <div>
+        <button type="button" id="sqlToggle" onclick="toggleSqlDrawer()" class="btn btn-sm btn-dark" style="border:1px solid var(--soft);" aria-expanded="true" aria-controls="sqlDrawerBody">Sembunyikan / Tampilkan</button>
+      </div>
+    </div>
+    <div class="sql-drawer-body" id="sqlDrawerBody">
+      <% if (recentLogs && recentLogs.length > 0) { %>
+        <% recentLogs.forEach(function(log) { %>
+          <div class="sql-log-item">
+            <span style="color:var(--on-dark-muted);">[<%= log.timestamp %>]</span>
+            <span style="color:<%= log.mode === 'vulnerable' ? 'var(--danger-on-dark)' : 'var(--success-on-dark)' %>; font-weight:bold;">[<%= log.method %>]</span>
+            <span style="color:var(--border-strong);"><%= log.endpoint %></span>
+            <span class="sql-log-query">&rarr; <%= log.sql %></span>
+          </div>
+        <% }) %>
+      <% } else { %>
+        <div style="color:var(--on-dark-muted);">Belum ada query yang tercatat pada sesi ini.</div>
+      <% } %>
+    </div>
+  </aside>
+
+  <script>
+    function toggleSqlDrawer() {
+      var body = document.getElementById('sqlDrawerBody');
+      var toggle = document.getElementById('sqlToggle');
+      var isOpen = body.style.display !== 'none';
+      body.style.display = isOpen ? 'none' : 'block';
+      toggle.setAttribute('aria-expanded', String(!isOpen));
+    }
+  </script>
+</body>
+</html>

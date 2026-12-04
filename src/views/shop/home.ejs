@@ -1,0 +1,75 @@
+<%- include('../partials/header') %>
+
+<% if (msg) { %>
+  <div class="alert alert-success"><%= msg %></div>
+<% } %>
+
+<% if (sqlError) { %>
+  <div class="alert alert-danger">
+    <strong>Database error:</strong> <%= sqlError %>
+  </div>
+<% } %>
+
+<section class="hero">
+  <p class="eyebrow">VulnMart security lab</p>
+  <h1>Toko online yang sengaja bisa dijebol</h1>
+  <p class="hero-lead">
+    Latihan OWASP Top 10 di toko dan dompet digital yang benar-benar berjalan.
+    Pilih mode rentan atau aman, lalu lihat query MariaDB yang dieksekusi di panel bawah.
+  </p>
+  <div class="hero-actions">
+    <a href="/lab/scoreboard" class="btn btn-primary">Lihat 10 misi</a>
+    <a href="#katalog" class="btn btn-ghost">Jelajahi katalog</a>
+  </div>
+</section>
+
+<% if (searchQuery) { %>
+  <div class="alert alert-warning">
+    <% if (labMode === 'vulnerable') { %>
+      Hasil pencarian untuk kata kunci: <strong><%- searchQuery %></strong> (Ditemukan <%= products.length %> barang)
+    <% } else { %>
+      Hasil pencarian untuk kata kunci: <strong><%= searchQuery %></strong> (Ditemukan <%= products.length %> barang)
+    <% } %>
+  </div>
+<% } %>
+
+<div class="section-head" id="katalog">
+  <h2>Katalog produk</h2>
+  <p><%= products.length %> produk</p>
+</div>
+
+<% if (products.length === 0) { %>
+  <div class="empty">
+    <% if (searchQuery) { %>
+      Tidak ada produk yang cocok dengan pencarian itu.
+    <% } else { %>
+      Belum ada produk di katalog.
+    <% } %>
+  </div>
+<% } else { %>
+  <div class="grid-4">
+    <% products.forEach(function(product) { %>
+      <article class="product-card">
+        <div class="product-thumb" role="img" aria-label="Gambar produk <%= product.name %> belum tersedia">
+          <%= product.name.trim().charAt(0).toUpperCase() %>
+          <% if (Number(product.is_published) === 0) { %>
+            <span class="lab-badge badge-vuln">Secret</span>
+          <% } %>
+        </div>
+
+        <div class="product-body">
+          <span class="lab-badge"><%= product.category %></span>
+          <h3><%= product.name %></h3>
+          <p class="product-desc"><%= product.description %></p>
+          <div class="product-price">Rp <%= Number(product.price).toLocaleString('id-ID') %></div>
+          <div class="product-foot">
+            <span class="stock">Stok <%= product.stock %></span>
+            <a href="/product/<%= product.id %>" class="btn btn-primary btn-sm">Lihat detail</a>
+          </div>
+        </div>
+      </article>
+    <% }) %>
+  </div>
+<% } %>
+
+<%- include('../partials/footer') %>
