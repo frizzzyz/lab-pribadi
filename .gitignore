@@ -28,6 +28,7 @@ npm-debug.log*
 
 # Internal design/debug artifacts and reference screenshots
 .antislop-pixel/
+anti-slop/
 referensi_design/
 
 # Docker local overrides
